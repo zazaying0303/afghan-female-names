@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>阿富汗女性名字詞典</title>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f3ef;
+    --gray: #8a8a8a;
+    --line: #2a2a2a;
+    --card-bg: #141414;
+    --card-hover: #1c1c1c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: "Georgia", "Noto Serif SC", "Times New Roman", serif;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 顶栏 */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(10,10,10,0.95);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 24px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .topbar .brand {
+    font-size: 0.85rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--gray);
+  }
+  .topbar .count-tag { font-size: 0.78rem; color: var(--gray); letter-spacing: 0.08em; }
+
+  /* 片头 */
+  .hero {
+    max-width: 760px; margin: 0 auto; padding: 120px 24px 80px;
+    text-align: center;
+  }
+  .hero .kicker {
+    font-size: 0.75rem; letter-spacing: 0.35em; text-transform: uppercase;
+    color: var(--gray); margin-bottom: 32px;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.6rem);
+    font-weight: 400; line-height: 1.35; letter-spacing: 0.02em;
+    margin-bottom: 28px;
+  }
+  .hero .rule {
+    width: 48px; height: 1px; background: var(--gray);
+    margin: 0 auto 28px;
+  }
+  .hero p {
+    font-size: 1rem; color: var(--gray); max-width: 560px; margin: 0 auto;
+    font-style: italic;
+  }
+
+  /* 控制条 */
+  .controls {
+    max-width: 900px; margin: 0 auto; padding: 0 24px 40px;
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+    justify-content: center;
+    border-bottom: 1px solid var(--line);
+  }
+  .controls input, .controls select {
+    background: transparent; border: 1px solid var(--line);
+    color: var(--white); padding: 10px 16px; font-size: 0.9rem;
+    font-family: inherit; border-radius: 0;
+    outline: none;
+  }
+  .controls input { flex: 1 1 240px; max-width: 340px; }
+  .controls input::placeholder { color: #555; }
+  .controls select option { background: var(--black); color: var(--white); }
+  .controls input:focus, .controls select:focus { border-color: var(--gray); }
+
+  /* 网格 */
+  .grid {
+    max-width: 1000px; margin: 0 auto; padding: 40px 24px 100px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1px;
+    background: var(--line);
+  }
+  .card {
+    background: var(--black);
+    padding: 26px 24px 22px;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    position: relative;
+  }
+  .card:hover { background: var(--card-hover); }
+  .card .idx {
+    font-size: 0.7rem; color: #444; letter-spacing: 0.15em;
+    margin-bottom: 12px; font-family: "Courier New", monospace;
+  }
+  .card .latin {
+    font-size: 1.25rem; font-weight: 400; letter-spacing: 0.02em;
+    margin-bottom: 4px;
+  }
+  .card .script {
+    font-family: "Noto Naskh Arabic", "Amiri", "Traditional Arabic", serif;
+    font-size: 1.05rem; color: var(--gray); direction: rtl;
+    margin-bottom: 14px;
+  }
+  .card .meaning {
+    font-size: 0.88rem; color: var(--gray); margin-bottom: 12px;
+    font-style: italic;
+  }
+  .card .meta {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase;
+    color: #555;
+  }
+  .card .meta .unverified { color: #a08050; }
+
+  /* 详情面板 */
+  .detail {
+    display: none;
+    position: fixed; inset: 0; z-index: 20;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(4px);
+    align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .detail.open { display: flex; }
+  .detail-inner {
+    background: #0e0e0e; border: 1px solid var(--line);
+    max-width: 480px; width: 100%; padding: 48px 40px 40px;
+    position: relative;
+  }
+  .detail-inner .close {
+    position: absolute; top: 16px; right: 20px;
+    background: none; border: none; color: var(--gray);
+    font-size: 1.4rem; cursor: pointer; font-family: inherit;
+  }
+  .detail-inner .d-latin { font-size: 1.8rem; font-weight: 400; margin-bottom: 6px; }
+  .detail-inner .d-script {
+    font-family: "Noto Naskh Arabic", "Amiri", serif;
+    font-size: 1.4rem; color: var(--gray); direction: rtl; margin-bottom: 24px;
+  }
+  .detail-inner .d-row {
+    display: flex; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+    font-size: 0.88rem;
+  }
+  .detail-inner .d-row .k { color: var(--gray); letter-spacing: 0.05em; }
+  .detail-inner .d-row .v { text-align: right; max-width: 60%; }
+
+  /* 页脚 */
+  footer {
+    max-width: 720px; margin: 0 auto; padding: 0 24px 120px;
+    font-size: 0.92rem; color: var(--gray);
+  }
+  footer .divider {
+    height: 1px; background: var(--line); margin: 60px 0 40px;
+  }
+  footer h2 {
+    font-size: 0.78rem; letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--white); font-weight: 400; margin: 36px 0 12px;
+  }
+  footer p { margin-bottom: 14px; }
+  footer .quote {
+    font-style: italic; color: var(--white);
+    border-left: 2px solid var(--gray); padding-left: 18px;
+    margin: 24px 0;
+  }
+  footer .small { font-size: 0.78rem; color: #555; }
+
+  @media (max-width: 600px) {
+    .hero { padding: 80px 20px 60px; }
+    .grid { grid-template-columns: 1fr; }
+    .detail-inner { padding: 40px 24px 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <span class="brand">نام‌ها · Names</span>
+  <span class="count-tag" id="totalTag">—</span>
+</div>
+
+<section class="hero">
+  <div class="kicker">A Dictionary of Afghan Women's Names</div>
+  <h1>因為名字正在被抹除，<br>所以值得被記錄。</h1>
+  <div class="rule"></div>
+  <p>本詞典只記錄名字本身的語言與文化生命。不收姓氏，不連結任何個人。</p>
+</section>
+
+<div class="controls">
+  <input id="search" type="text" placeholder="搜尋名字、含義或轉寫…">
+  <select id="filter">
+    <option value="all">全部來源</option>
+    <option value="Dari">達里語</option>
+    <option value="Pashto">普什圖語</option>
+    <option value="Arabic">阿拉伯語</option>
+    <option value="Mixed">混合來源</option>
+    <option value="unverified">待核實</option>
+  </select>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="detail" id="detail">
+  <div class="detail-inner">
+    <button class="close" onclick="closeDetail()">×</button>
+    <div class="d-latin" id="dLatin"></div>
+    <div class="d-script" id="dScript"></div>
+    <div id="dRows"></div>
+  </div>
+</div>
+
+<footer>
+  <div class="divider"></div>
+
+  <h2>關於這份詞典</h2>
+  <p>2021 年後，阿富汗女性的名字逐步從公共文件與醫療紀錄中消失。2026 年，巴爾赫省下令禁止在處方與醫院紀錄中使用女性本名，女性患者被以「Bibi」或更貶抑的詞彙指代。</p>
+  <p>去人性化的第一步，就是奪走一個人的名字。</p>
+
+  <div class="quote">這個詞典記錄的是阿富汗女性被使用的名字，而不是被歸屬的姓氏。在名字被奪走之前，先把它們的語言與文化生命記錄下來。</div>
+
+  <h2>#WhereIsMyName</h2>
+  <p>2017 年，Lalah Osmany 在赫拉特省發起 #WhereIsMyName 運動，要求讓女性的名字出現在官方文件上。2020 年 9 月，運動成功推動政府允許自願將母親的名字加入孩子的出生證明。2021 年後，這一進展遭到逆轉。</p>
+  <p>本詞典受該運動精神啟發，但獨立運作。不冒充運動本身，不代表運動發言。</p>
+
+  <h2>倫理邊界</h2>
+  <p>只收常見女性名字、含義、語言來源、常見程度。不收姓氏、家族名、父親名、地點、照片或任何可指向具體個人的資訊。不收集訪客資料，不設後台。</p>
+  <p class="small">標記「待核實」的條目，其拼寫或含義尚待進一步查證，暫不作為定論呈現。</p>
+</footer>
+
+<script>
+const NAMES = [
+  {l:"Freshta", a:"فریشتا", m:"天使", o:"Dari", c:"常見", n:""},
+  {l:"Parwana", a:"پروانه", m:"蝴蝶；許可", o:"Dari", c:"常見", n:""},
+  {l:"Arezu", a:"آرزو", m:"願望", o:"Dari", c:"常見", n:""},
+  {l:"Tamana", a:"تمنا", m:"願望", o:"Mixed", c:"常見", n:""},
+  {l:"Nilofar", a:"نیلوفر", m:"睡蓮", o:"Dari", c:"常見", n:""},
+  {l:"Shabnam", a:"شبنم", m:"晨露", o:"Dari", c:"常見", n:""},
+  {l:"Mahtab", a:"مهتاب", m:"月光", o:"Dari", c:"常見", n:""},
+  {l:"Setara", a:"ستاره", m:"星星", o:"Dari", c:"常見", n:""},
+  {l:"Ziba", a:"زیبا", m:"美麗", o:"Dari", c:"常見", n:""},
+  {l:"Farkhunda", a:"فرخنده", m:"幸福、喜慶", o:"Dari", c:"常見", n:""},
+  {l:"Malalai", a:"مالالای", m:"民族女英雄名", o:"Pashto", c:"常見", n:""},
+  {l:"Nazo", a:"نازو", m:"俏皮、驕傲", o:"Pashto", c:"常見", n:""},
+  {l:"Roya", a:"رویا", m:"夢", o:"Dari", c:"常見", n:""},
+  {l:"Parisa", a:"پریسا", m:"仙女般", o:"Dari", c:"常見", n:""},
+  {l:"Nahed", a:"ناهد", m:"純潔", o:"Arabic", c:"常見", n:""},
+  {l:"Spogmai", a:"سپوږمۍ", m:"花", o:"Pashto", c:"常見", n:""},
+  {l:"Palwasha", a:"پلوشه", m:"光芒", o:"Pashto", c:"常見", n:""},
+  {l:"Preshna", a:"پریشنا", m:"閃耀", o:"Pashto", c:"常見", n:"拼寫待核實"},
+  {l:"Gul", a:"گل", m:"花", o:"Mixed", c:"常見", n:"常作名字前綴"},
+  {l:"Gulbahar", a:"گلبهار", m:"春花", o:"Dari", c:"常見", n:""},
+  {l:"Gulnar", a:"گلنار", m:"石榴花", o:"Dari", c:"常見", n:""},
+  {l:"Gulshan", a:"گلشن", m:"花園", o:"Dari", c:"常見", n:""},
+  {l:"Lala", a:"لاله", m:"鬱金香", o:"Dari", c:"常見", n:""},
+  {l:"Nargis", a:"نرگس", m:"水仙", o:"Mixed", c:"常見", n:""},
+  {l:"Banafsha", a:"بنفشه", m:"紫羅蘭", o:"Dari", c:"常見", n:""},
+  {l:"Shaghufa", a:"شغوفه", m:"花蕾", o:"Dari", c:"較少見", n:"拼寫待核實"},
+  {l:"Gulbari", a:"گلبری", m:"花之葉", o:"Dari", c:"較少見", n:""},
+  {l:"Mina", a:"مینا", m:"釉彩；藍色", o:"Dari", c:"常見", n:""},
+  {l:"Zarmina", a:"زرمینه", m:"金色", o:"Pashto", c:"常見", n:""},
+  {l:"Zarghuna", a:"زرغونه", m:"綠色、新鮮", o:"Pashto", c:"常見", n:""},
+  {l:"Forou", a:"فرو", m:"光輝", o:"Dari", c:"較少見", n:"拼寫待核實"},
+  {l:"Foruzan", a:"فروزان", m:"閃耀", o:"Dari", c:"常見", n:""},
+  {l:"Khatira", a:"خاطره", m:"記憶", o:"Dari", c:"常見", n:""},
+  {l:"Ranjina", a:"رنجینه", m:"色彩斑斕", o:"Dari", c:"較少見", n:"拼寫待核實"},
+  {l:"Anahita", a:"آناهیتا", m:"水神名；純潔", o:"Dari", c:"較常見", n:""},
+  {l:"Huma", a:"هما", m:"神鳥", o:"Dari", c:"常見", n:""},
+  {l:"Qamar", a:"قمر", m:"月亮", o:"Arabic", c:"常見", n:""},
+  {l:"Laila", a:"لیلی", m:"夜晚", o:"Mixed", c:"非常常見", n:""},
+  {l:"Fatima", a:"فاطمه", m:"克制、純潔", o:"Arabic", c:"非常常見", n:"宗教背景"},
+  {l:"Maryam", a:"مریم", m:"瑪利亞", o:"Arabic", c:"非常常見", n:""},
+  {l:"Zainab", a:"زینب", m:"美、芬芳", o:"Arabic", c:"非常常見", n:""},
+  {l:"Amina", a:"آمنه", m:"可信、忠誠", o:"Arabic", c:"非常常見", n:""},
+  {l:"Amira", a:"امیره", m:"公主", o:"Arabic", c:"常見", n:""},
+  {l:"Halima", a:"حلیمه", m:"溫和、耐心", o:"Arabic", c:"常見", n:""},
+  {l:"Habiba", a:"حبیبه", m:"摯愛", o:"Arabic", c:"常見", n:""},
+  {l:"Afia", a:"عافیه", m:"健康、安好", o:"Arabic", c:"常見", n:""},
+  {l:"Azada", a:"آزاده", m:"自由", o:"Dari", c:"常見", n:""},
+  {l:"Aziza", a:"عزیزه", m:"珍貴", o:"Arabic", c:"常見", n:""},
+  {l:"Aqila", a:"عقیله", m:"明智", o:"Arabic", c:"常見", n:""},
+  {l:"Adiba", a:"ادیبه", m:"文學的", o:"Arabic", c:"常見", n:""},
+  {l:"Afsana", a:"افسانه", m:"傳說", o:"Dari", c:"常見", n:""},
+  {l:"Aisha", a:"عایشه", m:"活潑、生機", o:"Arabic", c:"非常常見", n:""},
+  {l:"Alia", a:"عالیه", m:"崇高", o:"Arabic", c:"常見", n:""},
+  {l:"Anousha", a:"انوشا", m:"不朽", o:"Dari", c:"常見", n:""},
+  {l:"Atifa", a:"عاطفه", m:"情感、溫柔", o:"Arabic", c:"常見", n:""},
+  {l:"Benish", a:"بینش", m:"遠見", o:"Dari", c:"較少見", n:"拼寫待核實"},
+  {l:"Firoza", a:"فیروزه", m:"綠松石", o:"Dari", c:"常見", n:""},
+  {l:"Fazila", a:"فضیله", m:"美德", o:"Arabic", c:"常見", n:""},
+  {l:"Mehribanu", a:"مهربانو", m:"仁慈的女士", o:"Dari", c:"常見", n:""},
+  {l:"Noshin", a:"نوشین", m:"甜美", o:"Dari", c:"常見", n:""},
+  {l:"Najiba", a:"نجیبه", m:"高貴", o:"Arabic", c:"常見", n:""},
+  {l:"Hamida", a:"حمیده", m:"值得讚美", o:"Arabic", c:"常見", n:""},
+  {l:"Jamila", a:"جمیله", m:"美麗", o:"Arabic", c:"常見", n:""},
+  {l:"Mastana", a:"مستانه", m:"沉醉", o:"Dari", c:"較少見", n:""},
+  {l:"Marjan", a:"مرجان", m:"珊瑚", o:"Dari", c:"常見", n:""},
+  {l:"Mursal", a:"مرسل", m:"使者", o:"Arabic", c:"常見", n:""},
+  {l:"Nurana", a:"نورانه", m:"光明的", o:"Mixed", c:"較少見", n:"拼寫待核實"},
+  {l:"Omeda", a:"امیده", m:"希望", o:"Dari", c:"常見", n:""},
+  {l:"Dila", a:"دیلا", m:"心", o:"Pashto", c:"常見", n:""},
+  {l:"Zalal", a:"زلال", m:"清澈", o:"Arabic", c:"較少見", n:"拼寫待核實"},
+  {l:"Darian", a:"داریان", m:"海洋", o:"Dari", c:"較少見", n:"拼寫待核實"},
+  {l:"Wazmakai", a:"وازماکای", m:"春天", o:"Pashto", c:"較少見", n:"拼寫待核實"},
+  {l:"Zarghun", a:"زرغون", m:"綠色", o:"Pashto", c:"常見", n:"Zarghuna 變體"},
+  {l:"Shakira", a:"شکریه", m:"感恩", o:"Arabic", c:"常見", n:""},
+  {l:"Sahar", a:"سحر", m:"黎明", o:"Arabic", c:"非常常見", n:""},
+  {l:"Samira", a:"سمیره", m:"夜談伴侶", o:"Arabic", c:"常見", n:""},
+  {l:"Sana", a:"سناء", m:"光輝", o:"Arabic", c:"常見", n:""},
+  {l:"Salma", a:"سلمی", m:"平安", o:"Arabic", c:"非常常見", n:""},
+  {l:"Shirin", a:"شیرین", m:"甜美", o:"Dari", c:"非常常見", n:""},
+  {l:"Simin", a:"سیمین", m:"銀色的", o:"Dari", c:"常見", n:""},
+  {l:"Suhaila", a:"سهیله", m:"平穩", o:"Arabic", c:"常見", n:""},
+  {l:"Soraya", a:"ثریا", m:"昴星團", o:"Mixed", c:"常見", n:""},
+  {l:"Talia", a:"تالیا", m:"露水", o:"Arabic", c:"較少見", n:""},
+  {l:"Taranum", a:"ترنم", m:"旋律", o:"Arabic", c:"常見", n:""},
+  {l:"Toba", a:"طوبا", m:"天堂之樹", o:"Arabic", c:"常見", n:""},
+  {l:"Yasmin", a:"یاسمین", m:"茉莉", o:"Mixed", c:"常見", n:""},
+  {l:"Yumna", a:"یمنی", m:"吉祥", o:"Arabic", c:"較少見", n:""},
+  {l:"Zara", a:"زارا", m:"光芒", o:"Mixed", c:"常見", n:""},
+  {l:"Zahra", a:"زهرا", m:"花；光輝", o:"Arabic", c:"非常常見", n:""},
+  {l:"Zartasha", a:"زرتشا", m:"金色王冠", o:"Pashto", c:"較少見", n:"拼寫待核實"},
+  {l:"Zuhal", a:"زحل", m:"土星", o:"Arabic", c:"較少見", n:""},
+  {l:"Roshana", a:"روشانا", m:"光明", o:"Mixed", c:"常見", n:""},
+  {l:"Roshanak", a:"روشنک", m:"小光明", o:"Dari", c:"常見", n:""},
+  {l:"Rakhshana", a:"رخشانا", m:"閃耀", o:"Dari", c:"常見", n:""},
+  {l:"Rahila", a:"راحله", m:"旅人", o:"Arabic", c:"常見", n:""},
+  {l:"Rina", a:"رینا", m:"女王", o:"Mixed", c:"較少見", n:""},
+  {l:"Rohina", a:"روهینا", m:"光", o:"Pashto", c:"常見", n:""},
+  {l:"Sabra", a:"صبرا", m:"耐心", o:"Arabic", c:"常見", n:""},
+  {l:"Sadaf", a:"صدف", m:"貝殼", o:"Arabic", c:"常見", n:""},
+  {l:"Safia", a:"صفیه", m:"純潔", o:"Arabic", c:"常見", n:""},
+  {l:"Zubida", a:"زبیده", m:"精選", o:"Arabic", c:"常見", n:""},
+  {l:"Shahnaz", a:"شهناز", m:"王之美", o:"Dari", c:"常見", n:""},
+  {l:"Shahra", a:"شهره", m:"著名", o:"Dari", c:"較少見", n:""},
+  {l:"Siyawina", a:"سیاوینا", m:"黑木", o:"Pashto", c:"較少見", n:"拼寫待核實"},
+  {l:"Sudaba", a:"سودابه", m:"光輝", o:"Dari", c:"常見", n:""},
+  {l:"Tahmina", a:"طهمینه", m:"強壯", o:"Mixed", c:"常見", n:""},
+  {l:"Tanaz", a:"طناز", m:"嫵媚", o:"Dari", c:"常見", n:""},
+  {l:"Tarana", a:"ترانه", m:"歌謠", o:"Dari", c:"常見", n:""},
+  {l:"Tazgul", a:"تازگل", m:"新花", o:"Mixed", c:"較少見", n:""},
+  {l:"Ulfat", a:"اولفت", m:"親情", o:"Arabic", c:"常見", n:""},
+  {l:"Warda", a:"ورده", m:"玫瑰", o:"Arabic", c:"常見", n:""},
+  {l:"Wasila", a:"وسیله", m:"媒介、途徑", o:"Arabic", c:"常見", n:""},
+  {l:"Yalda", a:"یلدا", m:"冬至", o:"Dari", c:"常見", n:"文化節慶名"},
+  {l:"Yara", a:"یارا", m:"伴侶", o:"Dari", c:"較少見", n:""},
+  {l:"Zafira", a:"ظفیره", m:"勝利", o:"Arabic", c:"較少見", n:"拼寫待核實"},
+  {l:"Zulfa", a:"زلفه", m:"捲髮", o:"Arabic", c:"常見", n:""},
+  {l:"Zarin", a:"زرین", m:"金色的", o:"Dari", c:"常見", n:""},
+  {l:"Zarmak", a:"زرماک", m:"小金", o:"Pashto", c:"較少見", n:"拼寫待核實"},
+  {l:"Zunaira", a:"زنیره", m:"花", o:"Arabic", c:"較少見", n:""},
+  {l:"Arifa", a:"عارفه", m:"博學", o:"Arabic", c:"常見", n:""},
+  {l:"Asma", a:"اسماء", m:"崇高", o:"Arabic", c:"常見", n:""},
+  {l:"Atiya", a:"عطیه", m:"禮物", o:"Arabic", c:"常見", n:""},
+  {l:"Banu", a:"بانو", m:"女士", o:"Dari", c:"常見", n:""},
+  {l:"Basira", a:"بصیره", m:"洞察", o:"Arabic", c:"常見", n:""},
+  {l:"Bilqis", a:"بلقیس", m:"示巴女王", o:"Arabic", c:"常見", n:""},
+  {l:"Diba", a:"دیبا", m:"絲綢", o:"Dari", c:"常見", n:""},
+  {l:"Ilham", a:"الهام", m:"靈感", o:"Arabic", c:"常見", n:""},
+  {l:"Fadia", a:"فادیه", m:"犧牲", o:"Arabic", c:"常見", n:""},
+  {l:"Farah", a:"فرح", m:"喜悅", o:"Arabic", c:"常見", n:""},
+  {l:"Fawzia", a:"فوزیه", m:"勝利", o:"Arabic", c:"常見", n:""},
+  {l:"Hania", a:"هنیه", m:"幸福", o:"Arabic", c:"常見", n:""},
+  {l:"Hur", a:"حور", m:"天堂仙女", o:"Arabic", c:"常見", n:""},
+  {l:"Jannat", a:"جنات", m:"天堂", o:"Arabic", c:"常見", n:""},
+  {l:"Khadija", a:"خدیجه", m:"可敬", o:"Arabic", c:"非常常見", n:"宗教背景"}
+];
+
+const ORIGIN_LABEL = { Dari:"達里語", Pashto:"普什圖語", Arabic:"阿拉伯語", Mixed:"混合來源" };
+const grid = document.getElementById('grid');
+const search = document.getElementById('search');
+const filter = document.getElementById('filter');
+
+function render() {
+  const q = search.value.trim().toLowerCase();
+  const f = filter.value;
+  grid.innerHTML = '';
+  let count = 0;
+
+  NAMES.forEach((n, i) => {
+    const hay = (n.l + ' ' + n.a + ' ' + n.m + ' ' + (ORIGIN_LABEL[n.o]||n.o)).toLowerCase();
+    if (q && !hay.includes(q)) return;
+    if (f === 'unverified' && !n.n.includes('待核實')) return;
+    if (f !== 'all' && f !== 'unverified' && n.o !== f) return;
+
+    count++;
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <div class="idx">${String(count).padStart(3,'0')}</div>
+      <div class="latin">${n.l}</div>
+      <div class="script">${n.a}</div>
+      <div class="meaning">${n.m}</div>
+      <div class="meta">
+        <span>${ORIGIN_LABEL[n.o]||n.o}</span>
+        <span>·</span>
+        <span>${n.c}</span>
+        ${n.n ? `<span class="unverified">· ${n.n}</span>` : ''}
+      </div>
+    `;
+    card.onclick = () => openDetail(n);
+    grid.appendChild(card);
+  });
+
+  document.getElementById('totalTag').textContent = count + ' 個名字';
+}
+
+function openDetail(n) {
+  document.getElementById('dLatin').textContent = n.l;
+  document.getElementById('dScript').textContent = n.a;
+  const rows = [
+    ['含義', n.m],
+    ['語言來源', ORIGIN_LABEL[n.o]||n.o],
+    ['常見程度', n.c],
+    ['備註', n.n || '—'],
+    ['姓氏收錄', '否'],
+    ['人物連結', '無']
+  ];
+  document.getElementById('dRows').innerHTML = rows.map(([k,v]) =>
+    `<div class="d-row"><span class="k">${k}</span><span class="v">${v}</span></div>`
+  ).join('');
+  document.getElementById('detail').classList.add('open');
+}
+function closeDetail() {
+  document.getElementById('detail').classList.remove('open');
+}
+document.getElementById('detail').addEventListener('click', e => {
+  if (e.target.id === 'detail') closeDetail();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDetail(); });
+
+search.addEventListener('input', render);
+filter.addEventListener('change', render);
+render();
+</script>
+
+</body>
+
+</html>
